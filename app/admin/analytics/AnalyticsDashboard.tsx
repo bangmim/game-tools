@@ -20,9 +20,9 @@ const ratioPercent = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 }
 
 type Period = "sevenDays" | "twentyEightDays";
 
-const APPS: Array<{ key: AnalyticsAppKey; label: string; title: string }> = [
-  { key: "game-tools", label: "게임툴", title: "gameting 현황" },
-  { key: "linkting", label: "링크팅", title: "링크팅 현황" },
+const APPS: Array<{ key: AnalyticsAppKey; label: string; title: string; siteUrl: string }> = [
+  { key: "game-tools", label: "게임툴", title: "gameting 현황", siteUrl: "https://gameting.netlify.app/" },
+  { key: "linkting", label: "링크팅", title: "링크팅 현황", siteUrl: "https://linkting.netlify.app/" },
 ];
 
 const EVENT_LABELS: Record<string, string> = {
@@ -337,6 +337,15 @@ export function AnalyticsDashboard() {
             <p className="mt-2 text-sm text-slate-400">마지막 갱신 {generatedAt}</p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <a
+              href={selectedAppInfo.siteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${selectedAppInfo.label} 사이트 열기 (새 탭)`}
+              className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-black text-white hover:bg-indigo-600"
+            >
+              사이트 바로가기 <span aria-hidden="true">↗</span>
+            </a>
             <button onClick={() => void load(accessToken, selectedApp)} disabled={loading} className="rounded-xl bg-white px-4 py-2 text-sm font-black text-slate-950 disabled:opacity-50">{loading ? "갱신 중…" : "새로고침"}</button>
             <button onClick={logout} className="rounded-xl border border-slate-700 px-4 py-2 text-sm font-bold text-slate-300">잠그기</button>
           </div>
