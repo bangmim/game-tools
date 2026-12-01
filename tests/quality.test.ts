@@ -65,8 +65,7 @@ test("official release dates keep home release status accurate", () => {
   assert.ok(eclipse.couponUrl);
   assert.ok(eclipse.probabilityUrl);
   assert.ok(eclipse.coupons.length > 0);
-  assert.equal(tempal.releasedAt, "2026 (예정)");
-  assert.equal(tempal.releasedAt.includes("예정"), true);
+  assert.equal(tempal.releasedAt, "2026-11-26");
   assert.equal(tempal.indexable, false);
 });
 
