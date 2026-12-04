@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   AnalyticsAppKey,
   AnalyticsDashboardData,
@@ -8,6 +8,7 @@ import type {
   EventMetric,
   NamedMetric,
 } from "@/lib/ga4-dashboard";
+import { TidepickPanel, type TidepickData } from "./TidepickPanel";
 
 const STORAGE_KEY = "gameting:analytics-access-token";
 
@@ -232,6 +233,55 @@ export function AnalyticsDashboard() {
   const [loading, setLoading] = useState(false);
   const [period, setPeriod] = useState<Period>("twentyEightDays");
   const [selectedApp, setSelectedApp] = useState<AnalyticsAppKey>("game-tools");
+  // 물때맛집은 GA4 가 아니라 앱 서버의 관리 API 에서 온다. 대시보드를 열 때 한 번 받아 두고 새로고침 때만 다시 받는다.
+  const [showTidepick, setShowTidepick] = useState(false);
+  const [tidepick, setTidepick] = useState<TidepickData | null>(null);
+  const [tidepickError, setTidepickError] = useState("");
+  const [tidepickLoading, setTidepickLoading] = useState(false);
+
+  const callTidepick = useCallback(async (token: string, body: unknown) => {
+    const response = await fetch("/api/tidepick-dashboard", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.includes("application/json")) throw new Error("물때맛집 대시보드 API가 아직 배포되지 않았습니다.");
+    const payload = (await response.json()) as { error?: string };
+    if (!response.ok) throw new Error(payload.error || "물때맛집 데이터를 불러오지 못했습니다.");
+    return payload;
+  }, []);
+
+  const loadTidepick = useCallback(
+    async (token: string) => {
+      setTidepickLoading(true);
+      setTidepickError("");
+      try {
+        setTidepick((await callTidepick(token, { action: "load" })) as TidepickData);
+      } catch (reason) {
+        setTidepickError(reason instanceof Error ? reason.message : "물때맛집 데이터를 불러오지 못했습니다.");
+      } finally {
+        setTidepickLoading(false);
+      }
+    },
+    [callTidepick],
+  );
+
+  const changeInquiry = async (id: number, status: "done" | "contracted") => {
+    try {
+      await callTidepick(accessToken, { action: "inquiry", id, status });
+      setTidepick((current) =>
+        current
+          ? {
+              summary: { ...current.summary, newInquiries: Math.max(0, current.summary.newInquiries - 1) },
+              inquiries: current.inquiries.filter((q) => q.id !== id),
+            }
+          : current,
+      );
+    } catch (reason) {
+      setTidepickError(reason instanceof Error ? reason.message : "문의 상태를 바꾸지 못했습니다.");
+    }
+  };
 
   const load = useCallback(async (token: string, app: AnalyticsAppKey) => {
     setLoading(true);
@@ -258,6 +308,7 @@ export function AnalyticsDashboard() {
       sessionStorage.setItem(STORAGE_KEY, token);
       setData(payload);
       setSelectedApp(app);
+      setShowTidepick(false);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "데이터를 불러오지 못했습니다.");
       if (reason instanceof Error && reason.message.includes("암호")) sessionStorage.removeItem(STORAGE_KEY);
@@ -265,6 +316,14 @@ export function AnalyticsDashboard() {
       setLoading(false);
     }
   }, []);
+
+  // 대시보드가 열린 직후 한 번만 받는다(탭 배지의 새 문의 수에 쓰려고).
+  const tidepickRequested = useRef(false);
+  useEffect(() => {
+    if (!data || tidepickRequested.current) return;
+    tidepickRequested.current = true;
+    queueMicrotask(() => void loadTidepick(accessToken));
+  }, [data, accessToken, loadTidepick]);
 
   useEffect(() => {
     const saved = sessionStorage.getItem(STORAGE_KEY);
@@ -291,6 +350,9 @@ export function AnalyticsDashboard() {
     setAccessToken("");
     setData(null);
     setError("");
+    setTidepick(null);
+    setShowTidepick(false);
+    tidepickRequested.current = false;
   };
 
   if (!data) {
@@ -333,10 +395,15 @@ export function AnalyticsDashboard() {
             <div className="flex items-center gap-2 text-xs font-black tracking-[0.16em] text-indigo-300">
               <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" /> LIVE ANALYTICS
             </div>
-            <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">{selectedAppInfo.title}</h1>
-            <p className="mt-2 text-sm text-slate-400">마지막 갱신 {generatedAt}</p>
+            <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
+              {showTidepick ? "물때맛집 현황" : selectedAppInfo.title}
+            </h1>
+            <p className="mt-2 text-sm text-slate-400">
+              {showTidepick ? "앱 서버 사용 통계 · 어제까지 집계" : `마지막 갱신 ${generatedAt}`}
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
+            {!showTidepick && (
             <a
               href={selectedAppInfo.siteUrl}
               target="_blank"
@@ -346,7 +413,12 @@ export function AnalyticsDashboard() {
             >
               사이트 바로가기 <span aria-hidden="true">↗</span>
             </a>
+            )}
+            {showTidepick ? (
+              <button onClick={() => void loadTidepick(accessToken)} disabled={tidepickLoading} className="rounded-xl bg-white px-4 py-2 text-sm font-black text-slate-950 disabled:opacity-50">{tidepickLoading ? "갱신 중…" : "새로고침"}</button>
+            ) : (
             <button onClick={() => void load(accessToken, selectedApp)} disabled={loading} className="rounded-xl bg-white px-4 py-2 text-sm font-black text-slate-950 disabled:opacity-50">{loading ? "갱신 중…" : "새로고침"}</button>
+            )}
             <button onClick={logout} className="rounded-xl border border-slate-700 px-4 py-2 text-sm font-bold text-slate-300">잠그기</button>
           </div>
         </header>
@@ -358,12 +430,33 @@ export function AnalyticsDashboard() {
               type="button"
               disabled={loading}
               onClick={() => void load(accessToken, app.key)}
-              className={`rounded-xl px-5 py-2.5 text-sm font-black transition disabled:cursor-wait disabled:opacity-60 ${selectedApp === app.key ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`}
+              className={`rounded-xl px-5 py-2.5 text-sm font-black transition disabled:cursor-wait disabled:opacity-60 ${!showTidepick && selectedApp === app.key ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`}
             >
               {app.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => setShowTidepick(true)}
+            className={`rounded-xl px-5 py-2.5 text-sm font-black transition ${showTidepick ? "bg-white text-slate-950" : "text-slate-400 hover:text-white"}`}
+          >
+            물때맛집
+            {tidepick && tidepick.summary.newInquiries > 0 && (
+              <span className="ml-2 rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white">새 문의 {tidepick.summary.newInquiries}건</span>
+            )}
+          </button>
         </nav>
+
+        {showTidepick && (
+          <>
+            {tidepickError && <p role="alert" className="mt-4 rounded-2xl bg-rose-50 p-3 text-sm font-semibold text-rose-700">{tidepickError}</p>}
+            {!tidepick && !tidepickError && <p className="mt-6 text-sm font-semibold text-slate-500">물때맛집 데이터를 불러오는 중…</p>}
+            {tidepick && <TidepickPanel data={tidepick} onStatus={changeInquiry} />}
+          </>
+        )}
+
+        {!showTidepick && (
+        <>
 
         {error && <p role="alert" className="mt-4 rounded-2xl bg-rose-50 p-3 text-sm font-semibold text-rose-700">{error}</p>}
 
@@ -397,6 +490,8 @@ export function AnalyticsDashboard() {
           />
           {selectedApp === "linkting" && <EventRanking rows={data.topEvents} />}
         </section>
+        </>
+        )}
 
         <footer className="py-8 text-center text-xs text-slate-500">GA4 집계에는 최대 24~48시간의 처리 지연이 있을 수 있습니다. 실시간 수치는 최근 30분 기준입니다.</footer>
       </div>

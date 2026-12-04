@@ -109,3 +109,29 @@ test("dashboard app selection accepts only server-supported app keys", async () 
   assert.equal(await readRequestedApp(request({ app: "unknown" })), null);
   assert.equal(await readRequestedApp(request()), "game-tools");
 });
+
+test("TidePick dashboard accepts only load or a valid inquiry status change", async () => {
+  const { parseTidepickRequest } = await import("../netlify/functions/tidepick-dashboard");
+  assert.deepEqual(parseTidepickRequest({ action: "load" }), { action: "load" });
+  assert.deepEqual(parseTidepickRequest({ action: "inquiry", id: 3, status: "done" }), {
+    action: "inquiry",
+    id: 3,
+    status: "done",
+  });
+  assert.equal(parseTidepickRequest({ action: "inquiry", id: 3, status: "deleted" }), null);
+  assert.equal(parseTidepickRequest({ action: "inquiry", id: "3/../summary", status: "done" }), null);
+  assert.equal(parseTidepickRequest({ action: "inquiry", id: 0, status: "done" }), null);
+  assert.equal(parseTidepickRequest(null), null);
+});
+
+test("TidePick feature totals add up event counts across days", async () => {
+  const { sumEvents } = await import("../app/admin/analytics/TidepickPanel");
+  const rows = sumEvents([
+    { day: "2026-12-02", active: 1, "event:app_open": 2, "event:tide_view": 1 },
+    { day: "2026-12-03", active: 2, "event:app_open": 5 },
+  ]);
+  assert.deepEqual(rows, [
+    { name: "앱 열기", value: 7 },
+    { name: "물때 보기", value: 1 },
+  ]);
+});
