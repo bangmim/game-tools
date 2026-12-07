@@ -130,9 +130,9 @@ export default async function CouponPage({ params }: Props) {
         <Link href={`/${g.slug}/`} className="rounded-xl border border-[var(--color-border)] bg-white p-4 text-sm font-semibold hover:border-[var(--color-brand)]">
           {g.name} 도구 전체 보기
         </Link>
-        <Link href={`/${g.slug}/gacha/`} className="rounded-xl border border-[var(--color-border)] bg-white p-4 text-sm font-semibold hover:border-[var(--color-brand)]">
+        {g.ratePresets.length > 0 && <Link href={`/${g.slug}/gacha/`} className="rounded-xl border border-[var(--color-border)] bg-white p-4 text-sm font-semibold hover:border-[var(--color-brand)]">
           {g.name} 뽑기 확률 계산기
-        </Link>
+        </Link>}
       </nav>
     </>
   );

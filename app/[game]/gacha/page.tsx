@@ -8,8 +8,14 @@ import { JsonLd } from "@/components/JsonLd";
 import { gacha } from "@/lib/gacha";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
-  return GAMES.map((g) => ({ game: g.slug }));
+  // Static-export development needs the slug to reach the page's notFound guard.
+  const games = process.env.NODE_ENV === "development"
+    ? GAMES
+    : GAMES.filter((game) => game.ratePresets.length > 0);
+  return games.map((game) => ({ game: game.slug }));
 }
 
 type Props = {
@@ -19,7 +25,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { game } = await params;
   const g = getGame(game);
-  if (!g) return {};
+  if (!g || g.ratePresets.length === 0) return {};
   const title = `${g.name} 뽑기 확률·천장 계산기`;
   const description = `${g.name} 공식 확률을 입력해 1개 이상 획득 확률과 50·90·99% 목표 횟수를 계산하세요. 천장은 첫 획득 보장만 반영합니다.`;
   return {
@@ -38,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function GachaPage({ params }: Props) {
   const { game } = await params;
   const g = getGame(game);
-  if (!g) notFound();
+  if (!g || g.ratePresets.length === 0) notFound();
 
   const example = gacha({ ratePercent: 1, tries: 100 });
 
