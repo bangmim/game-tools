@@ -25,8 +25,9 @@ export async function generateMetadata({
   const { game } = await params;
   const g = getGame(game);
   if (!g) return {};
-  const title = `${g.name} 쿠폰·뽑기 확률 도구`;
-  const description = `${g.name}(${g.publisher}) 공식 쿠폰 출처와 입력 페이지, 뽑기 확률 계산기를 한곳에서 확인하세요.`;
+  const hasCalculator = g.ratePresets.length > 0;
+  const title = `${g.name} ${hasCalculator ? "쿠폰·뽑기 확률 도구" : "쿠폰 안내"}`;
+  const description = `${g.name}(${g.publisher}) 공식 쿠폰 출처와 입력 페이지${hasCalculator ? ", 뽑기 확률 계산기" : ""}를 한곳에서 확인하세요.`;
   return {
     title,
     description,
@@ -84,7 +85,7 @@ export default async function GameLayout({ params, children }: Props) {
         </header>
 
         <div className="mb-6 flex flex-wrap gap-2 border-b border-[var(--color-border)]">
-          <GameNavTab href={`/${g.slug}/gacha/`} label="뽑기 확률 계산기" />
+          {g.ratePresets.length > 0 && <GameNavTab href={`/${g.slug}/gacha/`} label="뽑기 확률 계산기" />}
           <GameNavTab href={`/${g.slug}/coupon/`} label="쿠폰 모음" />
           {hasBeginnerChecklist(g.slug) && (
             <GameNavTab href={`/${g.slug}/beginner/`} label="초반 가이드" />
