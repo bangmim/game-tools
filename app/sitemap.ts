@@ -26,18 +26,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.9,
       },
       {
-        url: `${SITE_URL}/${g.slug}/gacha/`,
-        lastModified: now,
-        changeFrequency: "weekly",
-        priority: 0.9,
-      },
-      {
         url: `${SITE_URL}/${g.slug}/coupon/`,
         lastModified: now,
         changeFrequency: "daily",
         priority: 0.9,
       },
     );
+    if (g.ratePresets.length > 0) {
+      base.push({
+        url: `${SITE_URL}/${g.slug}/gacha/`,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.9,
+      });
+    }
     if (hasBeginnerChecklist(g.slug)) {
       base.push({
         url: `${SITE_URL}/${g.slug}/beginner/`,

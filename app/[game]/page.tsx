@@ -14,7 +14,9 @@ export default async function GameHome({ params }: Props) {
   const g = getGame(game);
   if (!g) notFound();
 
-  const description = `${g.name} 공식 쿠폰 출처와 입력 페이지, 뽑기 확률 계산기를 한곳에서 확인합니다.`;
+  const hasCalculator = g.ratePresets.length > 0;
+  const title = `${g.name} ${hasCalculator ? "쿠폰·뽑기 확률 도구" : "쿠폰 안내"}`;
+  const description = `${g.name} 공식 쿠폰 출처와 입력 페이지${hasCalculator ? ", 뽑기 확률 계산기" : ""}를 한곳에서 확인합니다.`;
   const latestCouponCheck = g.coupons
     .map((coupon) => coupon.verifiedAt)
     .filter((date): date is string => Boolean(date))
@@ -23,7 +25,7 @@ export default async function GameHome({ params }: Props) {
   const webPage = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: `${g.name} 쿠폰·뽑기 확률 도구`,
+    name: title,
     description,
     url: `${SITE_URL}/${g.slug}/`,
     inLanguage: "ko-KR",
@@ -40,7 +42,7 @@ export default async function GameHome({ params }: Props) {
     <div>
       <JsonLd data={webPage} />
       <section className="mb-6">
-        <h1 className="text-2xl font-bold">{g.name} 쿠폰·뽑기 확률 도구</h1>
+        <h1 className="text-2xl font-bold">{title}</h1>
         {g.tagline && <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink)]/80">{g.tagline}</p>}
         <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink)]/70">{description}</p>
         {latestCouponCheck && (
@@ -49,7 +51,7 @@ export default async function GameHome({ params }: Props) {
       </section>
 
       <div className="space-y-3">
-      <Link
+      {hasCalculator && <Link
         href={`/${g.slug}/gacha/`}
         className="block rounded-xl border border-[var(--color-border)] bg-white p-5 hover:border-[var(--color-brand)]"
       >
@@ -58,7 +60,7 @@ export default async function GameHome({ params }: Props) {
           확률과 횟수를 넣으면 1개 이상 나올 확률, 평균 획득 개수, 목표 확률에
           필요한 횟수를 계산해줍니다.
         </div>
-      </Link>
+      </Link>}
       <Link
         href={`/${g.slug}/coupon/`}
         className="block rounded-xl border border-[var(--color-border)] bg-white p-5 hover:border-[var(--color-brand)]"
