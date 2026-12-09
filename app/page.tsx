@@ -1,3 +1,4 @@
+import { NewCouponBadge } from "@/components/NewCouponBadge";
 import Link from "next/link";
 import { GAMES } from "@/data/games";
 import { Disclaimer } from "@/components/Disclaimer";
@@ -80,7 +81,10 @@ export default function Home() {
                       ) : null}
                     </div>
                     <div className="mt-3">
-                      <div className="text-base font-semibold">{g.name}</div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="text-base font-semibold">{g.name}</div>
+                        <NewCouponBadge coupons={g.coupons} />
+                      </div>
                       <div className="mt-1 text-xs text-[var(--color-ink)]/60">
                         {g.publisher} · {g.releasedAt} 출시
                       </div>
