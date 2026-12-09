@@ -13,6 +13,14 @@ export const petitPlanet: Game = {
   triesPresets: [],
   coupons: [
     {
+      code: "CUPTPL1204",
+      reward: "쿼츠 1개, 돌 10개, 도우 100개",
+      expiresAt: "2027-02-25T00:59:59+09:00",
+      verifiedAt: "2026-12-09",
+      collectedAt: "2026-12-09",
+      sourceUrl: "https://x.com/PetitPlanetGame/status/2128678287602037086",
+    },
+    {
       code: "PTPL1204",
       reward: "큐리오 바다 호루라기 10개",
       expiresAt: "2027-01-03T11:00:00+09:00",
