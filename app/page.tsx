@@ -6,7 +6,7 @@ export default function Home() {
   return (
     <>
       <main className="mx-auto w-full max-w-xl flex-1 px-5 py-10">
-        <section className="rounded-2xl bg-gradient-to-br from-[var(--color-brand)] to-[#4958db] px-6 py-10 text-white">
+        <section className="rounded-2xl bg-gradient-to-br from-[var(--color-brand)] to-[#4958db] px-6 py-8 text-white sm:py-9">
           <p className="text-xs font-medium tracking-wider text-[var(--color-accent)]">
             팬이 만든 비공식 도구
           </p>
@@ -22,26 +22,6 @@ export default function Home() {
         </section>
 
         <section className="mt-8">
-          <h2 className="mb-3 text-sm font-semibold text-[var(--color-ink)]/60">
-            왜 이 사이트?
-          </h2>
-          <ul className="grid gap-3 sm:grid-cols-3">
-            <WhyCard
-              title="광고가 적어요"
-              body="알림만 쓰고 지우고 싶지 않도록, 광고는 최소한만."
-            />
-            <WhyCard
-              title="숫자만 보여줘요"
-              body="게임 이미지·로고 없이 수치와 공식만. 가볍고 빠릅니다."
-            />
-            <WhyCard
-              title="공식 쿠폰 바로가기"
-              body="쿠폰 코드를 복사해 공식 입력 페이지로 바로 이동합니다."
-            />
-          </ul>
-        </section>
-
-        <section className="mt-10">
           <div className="mb-3 flex items-baseline justify-between">
             <h2 className="text-base font-semibold text-[var(--color-ink)]">
               지원 게임
@@ -74,7 +54,7 @@ export default function Home() {
                           출시 예정
                         </span>
                       ) : couponCount > 0 ? (
-                        <span className="inline-flex items-center rounded-full bg-[var(--color-brand)] px-2 py-0.5 text-xs font-medium text-white">
+                        <span className="inline-flex items-center rounded-full bg-[var(--color-bg)] px-2 py-0.5 text-xs font-medium text-[var(--color-ink)]/75">
                           등록 쿠폰 {couponCount}개
                         </span>
                       ) : null}
@@ -86,7 +66,7 @@ export default function Home() {
                       </div>
                     </div>
                     <div className="mt-4 flex items-center justify-between text-sm text-[var(--color-brand)]">
-                      <span>계산기 · 쿠폰 보기</span>
+                      <span>쿠폰 보기 · 계산기</span>
                       <span
                         aria-hidden="true"
                         className="transition-transform group-hover:translate-x-1"
@@ -98,6 +78,26 @@ export default function Home() {
                 </li>
               );
             })}
+          </ul>
+        </section>
+
+        <section className="mt-8">
+          <h2 className="mb-3 text-sm font-semibold text-[var(--color-ink)]/60">
+            왜 이 사이트?
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            <WhyCard
+              title="광고가 적어요"
+              body="알림만 쓰고 지우고 싶지 않도록, 광고는 최소한만."
+            />
+            <WhyCard
+              title="숫자만 보여줘요"
+              body="게임 이미지·로고 없이 수치와 공식만. 가볍고 빠릅니다."
+            />
+            <WhyCard
+              title="공식 쿠폰 바로가기"
+              body="쿠폰 코드를 복사해 공식 입력 페이지로 바로 이동합니다."
+            />
           </ul>
         </section>
 
