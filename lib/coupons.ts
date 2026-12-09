@@ -1,5 +1,15 @@
 import type { Coupon } from "@/data/games/types";
 
+export function isNewCoupon(coupon: Coupon, now: number): boolean {
+  if (!coupon.collectedAt || (coupon.expiresAt && Date.parse(coupon.expiresAt) <= now)) {
+    return false;
+  }
+
+  const collectedAt = Date.parse(coupon.collectedAt + "T00:00:00+09:00");
+  const age = now - collectedAt;
+  return age >= 0 && age < 7 * 86_400_000;
+}
+
 export function splitCoupons(coupons: Coupon[], now: number) {
   const expired = coupons.filter((c) => c.expiresAt && Date.parse(c.expiresAt) <= now);
   const active = coupons.filter((c) => !expired.includes(c));
