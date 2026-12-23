@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { petitPlanet } from "../data/games/petit-planet";
+import { GAME_PAGES_UPDATED_AT, PRIVACY_UPDATED_AT, latestCouponUpdate } from "../lib/content-dates";
 
 test("prepared games stay indexed; placeholder game pages are noindex and absent from sitemap", () => {
   const sitemap = readFileSync("out/sitemap.xml", "utf8");
@@ -72,4 +74,27 @@ test("seven discovered pages have unique intent, one H1, canonical and sitemap c
   assert.equal(headings.size, routes.length);
   assert.match(readFileSync("out/dokkaebi/coupon/index.html", "utf8"), /FAQPage/);
   assert.match(readFileSync("out/eclipse/gacha/index.html", "utf8"), /WebApplication/);
+});
+
+test("sitemap uses content dates instead of the build time", () => {
+  const sitemap = readFileSync("out/sitemap.xml", "utf8");
+  const lastmod = (path: string) =>
+    sitemap.match(
+      new RegExp(`<loc>https://gameting\\.netlify\\.app${path}</loc>\\s*<lastmod>([^<]+)</lastmod>`),
+    )?.[1];
+
+  assert.doesNotMatch(sitemap, /<lastmod>[^<]*T[^<]*<\/lastmod>/);
+  assert.equal(lastmod("/privacy/"), PRIVACY_UPDATED_AT);
+  assert.equal(lastmod("/eclipse/gacha/"), GAME_PAGES_UPDATED_AT);
+  assert.equal(lastmod("/petit-planet/coupon/"), latestCouponUpdate([petitPlanet], GAME_PAGES_UPDATED_AT));
+});
+
+test("gacha probability guide is linked from home, indexable and in the sitemap", () => {
+  const guide = readFileSync("out/guides/gacha-probability/index.html", "utf8");
+  assert.match(readFileSync("out/index.html", "utf8"), /href="\/guides\/gacha-probability\/"/);
+  assert.match(readFileSync("out/sitemap.xml", "utf8"), /\/guides\/gacha-probability\//);
+  assert.match(guide, /<link rel="canonical" href="https:\/\/gameting\.netlify\.app\/guides\/gacha-probability\/"/);
+  assert.doesNotMatch(guide, /content="noindex/);
+  assert.equal((guide.match(/<h1[ >]/g) ?? []).length, 1);
+  for (const value of ["9.56%", "63.40%", "36.60%"]) assert.ok(guide.includes(value), value);
 });
