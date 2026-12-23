@@ -1,3 +1,4 @@
+import { latestCouponUpdate } from "../lib/content-dates";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CouponList } from "../components/CouponList";
@@ -76,4 +77,11 @@ test("dated coupons cannot be copied before browser deadline check", () => {
   assert.match(html, /기한 확인 중/);
   assert.doesNotMatch(html, /<button/);
   assert.match(html, /한국 시간/);
+});
+
+test("latest coupon update picks the newest date and never goes before the page date", () => {
+  const coupon = { code: "A", reward: "", expiresAt: null };
+  assert.equal(latestCouponUpdate([{ coupons: [] }], "2026-11-24"), "2026-11-24");
+  assert.equal(latestCouponUpdate([{ coupons: [{ ...coupon, verifiedAt: "2026-12-09", collectedAt: "2026-12-07" }] }], "2026-11-24"), "2026-12-09");
+  assert.equal(latestCouponUpdate([{ coupons: [{ ...coupon, collectedAt: null, verifiedAt: "2026-10-01" }] }], "2026-11-24"), "2026-11-24");
 });
