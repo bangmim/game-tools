@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "게임 도구 — 신작 모바일 게임 뽑기 확률 계산기 · 쿠폰 모음";
+export const alt = "게임팅 — 신작 모바일 게임 뽑기 확률 계산기 · 쿠폰 모음";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const dynamic = "force-static";
@@ -30,7 +30,7 @@ export default function OpengraphImage() {
             textTransform: "uppercase",
           }}
         >
-          Game Tools
+          gameting by tingo
         </div>
         <div
           style={{
@@ -85,7 +85,7 @@ export default function OpengraphImage() {
               fontWeight: 800,
             }}
           >
-            GT
+            gt
           </div>
           <span>gameting.netlify.app</span>
         </div>

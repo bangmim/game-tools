@@ -1,3 +1,5 @@
+import Image from "next/image";
+import mascot from "./icon.png";
 import { NewCouponBadge } from "@/components/NewCouponBadge";
 import Link from "next/link";
 import { GAMES } from "@/data/games";
@@ -7,6 +9,13 @@ export default function Home() {
   return (
     <>
       <main className="mx-auto w-full max-w-xl flex-1 px-5 py-10">
+        <div className="mb-5 flex items-center gap-3">
+          <Image src={mascot} alt="노란 쿠폰을 든 게임팅 캐릭터" width={56} height={56} className="rounded-2xl" />
+          <div>
+            <p className="text-lg font-bold">게임팅 <span className="text-xs font-normal text-[var(--color-ink)]/60">by tingo</span></p>
+            <p className="text-xs text-[var(--color-ink)]/70">팅고가 만든 게임 도구, 게임팅</p>
+          </div>
+        </div>
         <section className="rounded-2xl bg-gradient-to-br from-[var(--color-brand)] to-[#4958db] px-6 py-8 text-white sm:py-9">
           <p className="text-xs font-medium tracking-wider text-[var(--color-accent)]">
             팬이 만든 비공식 도구
