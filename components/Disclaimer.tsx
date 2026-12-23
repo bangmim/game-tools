@@ -3,7 +3,6 @@ import Link from "next/link";
 export function Disclaimer() {
   return (
     <footer className="mt-auto border-t border-[var(--color-border)] px-5 py-6 text-center text-xs leading-relaxed text-[var(--color-ink)]/60">
-      <p className="mb-3 font-semibold text-[var(--color-ink)]">운영: 팅고 · gameting by tingo</p>
       <p>
         이 사이트는 팬이 만든 <b>비공식 도구</b>이며, 카카오게임즈 및 각 게임사의
         공식 사이트가 아닙니다.
