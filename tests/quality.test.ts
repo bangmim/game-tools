@@ -1,3 +1,4 @@
+import { latestCouponUpdate } from "../lib/content-dates";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CouponList } from "../components/CouponList";
@@ -60,9 +61,12 @@ test("unknown and officially unlimited coupons remain distinct", () => {
 test("official release dates keep home release status accurate", () => {
   assert.equal(eclipse.releasedAt, "2026-09-10");
   assert.equal(eclipse.releasedAt.includes("예정"), false);
-  assert.equal(eclipse.indexable, false);
-  assert.equal(tempal.releasedAt, "2026 (예정)");
-  assert.equal(tempal.releasedAt.includes("예정"), true);
+  assert.equal(eclipse.indexable, true);
+  assert.ok(eclipse.tagline);
+  assert.ok(eclipse.couponUrl);
+  assert.ok(eclipse.probabilityUrl);
+  assert.ok(eclipse.coupons.length > 0);
+  assert.equal(tempal.releasedAt, "2026-11-26");
   assert.equal(tempal.indexable, false);
 });
 
@@ -73,4 +77,11 @@ test("dated coupons cannot be copied before browser deadline check", () => {
   assert.match(html, /기한 확인 중/);
   assert.doesNotMatch(html, /<button/);
   assert.match(html, /한국 시간/);
+});
+
+test("latest coupon update picks the newest date and never goes before the page date", () => {
+  const coupon = { code: "A", reward: "", expiresAt: null };
+  assert.equal(latestCouponUpdate([{ coupons: [] }], "2026-11-24"), "2026-11-24");
+  assert.equal(latestCouponUpdate([{ coupons: [{ ...coupon, verifiedAt: "2026-12-09", collectedAt: "2026-12-07" }] }], "2026-11-24"), "2026-12-09");
+  assert.equal(latestCouponUpdate([{ coupons: [{ ...coupon, collectedAt: null, verifiedAt: "2026-10-01" }] }], "2026-11-24"), "2026-11-24");
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { splitCoupons, formatExpiry } from "@/lib/coupons";
+import { splitCoupons, formatExpiry, isNewCoupon } from "@/lib/coupons";
 import { CopyButton } from "./CopyButton";
 import type { Coupon } from "@/data/games/types";
 
@@ -86,15 +86,23 @@ export function CouponList({ coupons, couponUrl }: Props) {
           const left = c.expiresAt && now !== null
             ? Math.ceil((Date.parse(c.expiresAt) - now) / 86_400_000) : null;
           const urgent = left !== null && left <= 3;
+          const isNew = now !== null && isNewCoupon(c, now);
           return (
             <li
               key={c.code}
               className="rounded-xl border border-[var(--color-border)] bg-white p-4"
             >
               <div className="flex items-center justify-between gap-3">
-                <code className="rounded bg-[var(--color-bg)] px-2 py-1 font-mono text-sm">
-                  {c.code}
-                </code>
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <code className="break-all rounded bg-[var(--color-bg)] px-2 py-1 font-mono text-sm">
+                    {c.code}
+                  </code>
+                  {isNew && (
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-900">
+                      <span className="sr-only">새로 추가된 쿠폰 </span>NEW
+                    </span>
+                  )}
+                </div>
                 {c.expiresAt && now === null ? <span className="text-xs text-[var(--color-ink)]/60">기한 확인 중</span> : <CopyButton code={c.code} />}
               </div>
               <div className="mt-2 text-sm">{c.reward}</div>
@@ -114,6 +122,7 @@ export function CouponList({ coupons, couponUrl }: Props) {
                   {c.unlimited ? "기간 제한 없음 (공식 확인)" : "기한 미확인 · 공식 공지 확인 필요"}
                 </div>
               )}
+              {isNew && <p className="mt-1 text-xs text-[var(--color-ink)]/70">추가일 {c.collectedAt}</p>}
               {c.verifiedAt && <p className="mt-1 text-xs text-[var(--color-ink)]/60">최종 확인: {c.verifiedAt}</p>}
               {c.sourceUrl && (
                 <div className="mt-2 text-xs">
