@@ -1,21 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { GAMES } from "../data/games";
 import { petitPlanet } from "../data/games/petit-planet";
 import { GAME_PAGES_UPDATED_AT, PRIVACY_UPDATED_AT, latestCouponUpdate } from "../lib/content-dates";
 
-test("prepared games stay indexed; placeholder game pages are noindex and absent from sitemap", () => {
+test("every indexable game is in the sitemap; the rest are noindex and absent", () => {
   const sitemap = readFileSync("out/sitemap.xml", "utf8");
-  assert.match(sitemap, /https:\/\/gameting\.netlify\.app\/eclipse\/coupon\//);
   assert.doesNotMatch(sitemap, /game-tools\.example\.com/);
-  assert.doesNotMatch(sitemap, /\/tempal\//);
-  for (const route of ["", "coupon/", "gacha/"]) {
-    const html = readFileSync(`out/tempal/${route}index.html`, "utf8");
-    assert.match(html, /<meta name="robots" content="noindex, follow"/);
-  }
-  for (const slug of ["dokkaebi", "eclipse"]) {
-    assert.match(sitemap, new RegExp(`/${slug}/coupon/`));
-    assert.doesNotMatch(readFileSync(`out/${slug}/coupon/index.html`, "utf8"), /content="noindex/);
+  for (const slug of ["dokkaebi", "eclipse", "tempal"]) assert.ok(GAMES.some((g) => g.slug === slug && g.indexable), slug);
+  for (const game of GAMES) {
+    const html = readFileSync(`out/${game.slug}/coupon/index.html`, "utf8");
+    if (game.indexable) {
+      assert.match(sitemap, new RegExp(`/${game.slug}/coupon/`));
+      assert.doesNotMatch(html, /content="noindex/);
+    } else {
+      assert.doesNotMatch(sitemap, new RegExp(`/${game.slug}/`));
+      assert.match(html, /<meta name="robots" content="noindex, follow"/);
+    }
   }
 });
 

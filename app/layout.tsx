@@ -7,6 +7,7 @@ import { GA_MEASUREMENT_ID, hasAnalytics } from "@/lib/analytics";
 import {
   DEFAULT_KEYWORDS,
   SITE_DESCRIPTION,
+  SITE_ALTERNATE_NAMES,
   SITE_NAME,
   SITE_TAGLINE,
   SITE_URL,
@@ -73,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             "@context": "https://schema.org",
             "@type": "WebSite",
             name: SITE_NAME,
+            alternateName: SITE_ALTERNATE_NAMES,
             url: SITE_URL,
             description: SITE_DESCRIPTION,
             inLanguage: "ko-KR",

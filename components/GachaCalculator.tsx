@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { gacha } from "@/lib/gacha";
 
 type Props = {
@@ -25,6 +26,14 @@ export function GachaCalculator({ ratePresets, triesPresets }: Props) {
   const [tries, setTries] = useState<number>(triesPresets[0] ?? 10);
   const [pity, setPity] = useState<number | "">("");
   const [cost, setCost] = useState<number | "">("");
+
+  // 방문마다 처음 값을 바꿀 때 한 번만 센다. 입력값은 보내지 않는다.
+  const counted = useRef(false);
+  const countUse = () => {
+    if (counted.current) return;
+    counted.current = true;
+    trackEvent("calculator_use");
+  };
 
   const hasPity = typeof pity === "number" && Number.isFinite(pity) && pity >= 1;
   const valid = Number.isFinite(rate) && rate >= 0 && rate <= 100
@@ -56,13 +65,13 @@ export function GachaCalculator({ ratePresets, triesPresets }: Props) {
             min={0}
             max={100}
             value={rate}
-            onChange={(e) => setRate(Number(e.target.value))}
+            onChange={(e) => { countUse(); setRate(Number(e.target.value)); }}
             className="w-full rounded-md border border-[var(--color-border)] bg-white px-3 py-2 text-sm focus:border-[var(--color-brand)] focus:outline-none"
           />
           <Presets
             values={ratePresets}
             current={rate}
-            onPick={setRate}
+            onPick={(v) => { countUse(); setRate(v); }}
             suffix="%"
           />
         </Field>
@@ -74,13 +83,13 @@ export function GachaCalculator({ ratePresets, triesPresets }: Props) {
             step="1"
             min={0}
             value={tries}
-            onChange={(e) => setTries(Number(e.target.value))}
+            onChange={(e) => { countUse(); setTries(Number(e.target.value)); }}
             className="w-full rounded-md border border-[var(--color-border)] bg-white px-3 py-2 text-sm focus:border-[var(--color-brand)] focus:outline-none"
           />
           <Presets
             values={triesPresets}
             current={tries}
-            onPick={setTries}
+            onPick={(v) => { countUse(); setTries(v); }}
             suffix="회"
           />
         </Field>
@@ -92,9 +101,10 @@ export function GachaCalculator({ ratePresets, triesPresets }: Props) {
             step="1"
             min={1}
             value={pity}
-            onChange={(e) =>
-              setPity(e.target.value === "" ? "" : Number(e.target.value))
-            }
+            onChange={(e) => {
+              countUse();
+              setPity(e.target.value === "" ? "" : Number(e.target.value));
+            }}
             placeholder="예: 90"
             className="w-full rounded-md border border-[var(--color-border)] bg-white px-3 py-2 text-sm focus:border-[var(--color-brand)] focus:outline-none"
           />
@@ -107,9 +117,10 @@ export function GachaCalculator({ ratePresets, triesPresets }: Props) {
             step="1"
             min={0}
             value={cost}
-            onChange={(e) =>
-              setCost(e.target.value === "" ? "" : Number(e.target.value))
-            }
+            onChange={(e) => {
+              countUse();
+              setCost(e.target.value === "" ? "" : Number(e.target.value));
+            }}
             placeholder="예: 160"
             className="w-full rounded-md border border-[var(--color-border)] bg-white px-3 py-2 text-sm focus:border-[var(--color-brand)] focus:outline-none"
           />

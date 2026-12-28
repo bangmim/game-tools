@@ -142,10 +142,8 @@ pnpm run scrape:coupons --dry
 | `GA4_SERVICE_ACCOUNT_EMAIL` | GA4 조회용 Google Cloud 서비스 계정 이메일 | 대시보드 API 비활성화 |
 | `GA4_SERVICE_ACCOUNT_PRIVATE_KEY` | 서비스 계정 JSON의 개인키 | 대시보드 API 비활성화 |
 | `GA4_DASHBOARD_ACCESS_TOKEN` | 개인 대시보드 접근 암호 | 대시보드 API 비활성화 |
-| `TIDEPICK_ADMIN_TOKEN` | 대시보드의 물때맛집 운영 현황 패널이 쓰는 관리 API 비밀값. 물때맛집 Worker 의 `ADMIN_TOKEN` 비밀값과 같은 값 | 해당 패널 API가 503 응답 |
-| `TIDEPICK_API_URL` | 물때맛집 관리 API 주소(비우면 코드 기본 주소) | 코드의 기본 주소 사용 |
 
-운영 값은 `.env.local`이나 Netlify 환경변수에 저장합니다. `.env.local`과 비밀값은 커밋하지 않습니다. 아래 두 `TIDEPICK_*` 변수는 [`netlify/functions/tidepick-dashboard.ts`](../netlify/functions/tidepick-dashboard.ts)에서 읽으며 `.env.example`에는 아직 없습니다.
+운영 값은 `.env.local`이나 Netlify 환경변수에 저장합니다. `.env.local`과 비밀값은 커밋하지 않습니다.
 
 
 ## 브랜치와 릴리스
@@ -177,11 +175,11 @@ CI는 EAS·OTA·스토어 제출·네이티브 빌드·운영 배포를 실행�
 
 ### 개인용 GA4 대시보드 설정
 
-운영 배포 후 `/admin/analytics/`에서 게임툴·링크팅을 전환하며 최근 7일·28일 활성 사용자, 세션, 조회수, 참여율과 실시간 사용자, 인기 페이지, 유입 경로를 확인할 수 있고, 물때맛집 탭에서는 앱 서버 관리 API 의 사용 통계와 새 문의를 확인·처리합니다. 링크팅 탭은 퍼즐 시작·완료와 공유 이벤트도 최근 28일 기준으로 표시합니다. Google·Naver 등 `Organic Search`는 별도 집계해 검색 세션이 0인 상태와 단순 미표시를 구분합니다. 이 경로는 검색 색인과 사이트 자체 GA 페이지뷰 수집에서 제외됩니다.
+운영 배포 후 `/admin/analytics/`에서 게임팅·링크팅을 전환하며 최근 7일·28일 활성 사용자, 세션, 조회수, 참여율과 실시간 사용자, 인기 페이지, 유입 경로를 확인할 수 있습니다. 게임팅 탭은 쿠폰 복사·공식 입력 페이지 이동·계산기 사용 횟수와 게임별 쿠폰 점검 상태를, 링크팅 탭은 퍼즐 시작·완료, 공유, Play 스토어 이동을 최근 28일 기준으로 표시합니다. Google·Naver 등 `Organic Search`는 별도 집계해 검색 세션이 0인 상태와 단순 미표시를 구분합니다. 이 경로는 검색 색인과 사이트 자체 GA 페이지뷰 수집에서 제외됩니다.
 
 1. Google Cloud 프로젝트에서 **Google Analytics Data API**를 사용 설정합니다.
 2. 조회 전용 서비스 계정을 만들고 JSON 키를 한 번 발급합니다.
-3. 게임툴과 링크팅 GA4의 `관리 > 속성 액세스 관리`에서 같은 서비스 계정 이메일을 각각 **뷰어**로 추가합니다.
+3. 게임팅과 링크팅 GA4의 `관리 > 속성 액세스 관리`에서 같은 서비스 계정 이메일을 각각 **뷰어**로 추가합니다.
 4. 환경변수 표의 `GA4_*` 서버 전용 변수 5개를 Netlify 환경변수에 등록합니다. 링크팅 속성 ID는 `558624156`입니다. 개인키는 저장소나 `NEXT_PUBLIC_` 변수에 넣지 않습니다.
 5. 로컬에서 Netlify Function까지 확인할 때는 Netlify CLI의 `netlify dev`를 사용합니다. 일반 `pnpm dev`에서는 정적 화면만 확인할 수 있습니다.
 
@@ -224,7 +222,7 @@ CI는 EAS·OTA·스토어 제출·네이티브 빌드·운영 배포를 실행�
 
 ## 문의
 
-잘못된 쿠폰 정보, 공식 출처 정정, 저작권·상표 관련 삭제 요청은 [akiyun10@gmail.com](mailto:akiyun10@gmail.com)으로 보내주세요.
+잘못된 쿠폰 정보, 공식 출처 정정, 저작권·상표 관련 삭제 요청은 [himini093@gmail.com](mailto:himini093@gmail.com)으로 보내주세요.
 ## 프로젝트 정보
 
 | 항목 | 내용 |

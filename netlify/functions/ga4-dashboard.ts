@@ -26,7 +26,7 @@ type Environment = {
 const APP_CONFIG: Record<AnalyticsAppKey, { propertyEnvironmentKey: string; eventNames: string[] }> = {
   "game-tools": {
     propertyEnvironmentKey: "GA4_PROPERTY_ID",
-    eventNames: ["__no_custom_events__"],
+    eventNames: ["coupon_copy", "coupon_page_open", "calculator_use"],
   },
   linkting: {
     propertyEnvironmentKey: "GA4_LINKTING_PROPERTY_ID",
@@ -36,6 +36,7 @@ const APP_CONFIG: Record<AnalyticsAppKey, { propertyEnvironmentKey: string; even
       "share_start",
       "share_copy",
       "share_referral",
+      "get_app_click",
     ],
   },
 };

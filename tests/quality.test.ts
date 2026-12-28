@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { gacha } from "../lib/gacha";
 import { splitCoupons, formatExpiry } from "../lib/coupons";
+import { couponStatus } from "../lib/coupon-status";
 import { dokkaebi } from "../data/games/dokkaebi";
 import { eclipse } from "../data/games/eclipse";
 import { tempal } from "../data/games/tempal";
@@ -67,7 +68,10 @@ test("official release dates keep home release status accurate", () => {
   assert.ok(eclipse.probabilityUrl);
   assert.ok(eclipse.coupons.length > 0);
   assert.equal(tempal.releasedAt, "2026-11-26");
-  assert.equal(tempal.indexable, false);
+  assert.equal(tempal.indexable, true);
+  assert.ok(tempal.tagline);
+  assert.ok(tempal.couponUrl);
+  assert.ok(tempal.probabilityUrl);
 });
 
 test("dated coupons cannot be copied before browser deadline check", () => {
@@ -84,4 +88,18 @@ test("latest coupon update picks the newest date and never goes before the page 
   assert.equal(latestCouponUpdate([{ coupons: [] }], "2026-11-24"), "2026-11-24");
   assert.equal(latestCouponUpdate([{ coupons: [{ ...coupon, verifiedAt: "2026-12-09", collectedAt: "2026-12-07" }] }], "2026-11-24"), "2026-12-09");
   assert.equal(latestCouponUpdate([{ coupons: [{ ...coupon, collectedAt: null, verifiedAt: "2026-10-01" }] }], "2026-11-24"), "2026-11-24");
+});
+
+test("coupon status counts usable codes and flags games not checked for two weeks", () => {
+  const now = Date.parse("2026-12-28T12:00:00+09:00");
+  const coupon = (code: string, expiresAt: string | null, verifiedAt?: string) => ({ code, reward: "", expiresAt, verifiedAt });
+  const game = (slug: string, coupons: ReturnType<typeof coupon>[]) => ({ ...dokkaebi, slug, name: slug, coupons });
+  const [never, stale, fresh] = couponStatus([
+    game("fresh", [coupon("A", "2026-12-30T00:00:00+09:00", "2026-12-14"), coupon("B", null, "2026-12-01")]),
+    game("stale", [coupon("C", "2026-12-28T00:00:00+09:00", "2026-12-13")]),
+    game("never", []),
+  ], now);
+  assert.deepEqual([never.slug, never.needsCheck, never.daysSinceCheck], ["never", true, null]);
+  assert.deepEqual([stale.active, stale.expired, stale.needsCheck, stale.daysSinceCheck], [0, 1, true, 15]);
+  assert.deepEqual([fresh.active, fresh.endingSoon, fresh.needsCheck, fresh.daysSinceCheck], [2, 1, false, 14]);
 });

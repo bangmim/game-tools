@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/site";
 import Link from "next/link";
 
 export function Disclaimer() {
@@ -15,10 +16,10 @@ export function Disclaimer() {
       <p className="mt-2">
         저작권·상표 관련 삭제 요청:{" "}
         <a
-          href="mailto:akiyun10@gmail.com"
+          href={`mailto:${CONTACT_EMAIL}`}
           className="text-[var(--color-brand)] underline-offset-2 hover:underline"
         >
-          akiyun10@gmail.com
+          {CONTACT_EMAIL}
         </a>{" "}
         (접수 후 24시간 내 조치)
       </p>
