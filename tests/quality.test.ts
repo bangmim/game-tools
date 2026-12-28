@@ -67,7 +67,10 @@ test("official release dates keep home release status accurate", () => {
   assert.ok(eclipse.probabilityUrl);
   assert.ok(eclipse.coupons.length > 0);
   assert.equal(tempal.releasedAt, "2026-11-26");
-  assert.equal(tempal.indexable, false);
+  assert.equal(tempal.indexable, true);
+  assert.ok(tempal.tagline);
+  assert.ok(tempal.couponUrl);
+  assert.ok(tempal.probabilityUrl);
 });
 
 test("dated coupons cannot be copied before browser deadline check", () => {
