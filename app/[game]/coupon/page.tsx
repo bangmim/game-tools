@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GAMES, getGame } from "@/data/games";
 import { CouponList } from "@/components/CouponList";
+import { CouponPageLink } from "@/components/CouponPageLink";
 import { Faq } from "@/components/Faq";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -97,7 +98,7 @@ export default async function CouponPage({ params }: Props) {
           </ul>
           <p className="mt-3 text-xs text-[var(--color-ink)]/60">공식 안내 확인: 2026-10-16</p>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs text-[var(--color-brand)]">
-            <a href="https://coupon.kakaogames.com/dokkaebi/ko/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">공식 입력 페이지·주의사항 ↗</a>
+            <CouponPageLink href="https://coupon.kakaogames.com/dokkaebi/ko/" className="underline underline-offset-2">공식 입력 페이지·주의사항 ↗</CouponPageLink>
             <a href="https://forum.kakaogames.com/dokkaebi/postView/?code=notice&id=13991" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">공식 쿠폰 종합 안내 ↗</a>
           </div>
         </section>

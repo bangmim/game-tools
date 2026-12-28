@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { splitCoupons, formatExpiry, isNewCoupon } from "@/lib/coupons";
 import { CopyButton } from "./CopyButton";
+import { CouponPageLink } from "./CouponPageLink";
 import type { Coupon } from "@/data/games/types";
 
 function ExternalLinkIcon() {
@@ -51,15 +52,13 @@ export function CouponList({ coupons, couponUrl }: Props) {
       <div className="rounded-xl border border-dashed border-[var(--color-border)] bg-white p-6 text-center text-sm text-[var(--color-ink)]/60">
         <p>아직 수집된 쿠폰이 없습니다.</p>
         {couponUrl && (
-          <a
+          <CouponPageLink
             href={couponUrl}
-            target="_blank"
-            rel="noopener noreferrer"
             className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border-2 border-[var(--color-brand)] bg-white px-4 py-2 text-sm font-medium text-[var(--color-brand)] transition hover:bg-[var(--color-brand)] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)] sm:w-auto"
           >
             공식 쿠폰 입력 페이지로 이동
             <ExternalLinkIcon />
-          </a>
+          </CouponPageLink>
         )}
       </div>
     );
@@ -70,15 +69,13 @@ export function CouponList({ coupons, couponUrl }: Props) {
   return (
     <div className="space-y-6">
       {couponUrl && (
-        <a
+        <CouponPageLink
           href={couponUrl}
-          target="_blank"
-          rel="noopener noreferrer"
           className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md bg-[var(--color-brand)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)] sm:w-auto"
         >
           공식 쿠폰 입력 페이지
           <ExternalLinkIcon />
-        </a>
+        </CouponPageLink>
       )}
 
       <ul className="space-y-3">

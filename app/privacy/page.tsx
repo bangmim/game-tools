@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const LAST_UPDATED = "2026-10-16";
+const LAST_UPDATED = "2026-12-28";
 
 export default function PrivacyPage() {
   return (
@@ -75,7 +75,8 @@ export default function PrivacyPage() {
               를 참고하세요.
             </p>
             <p className="mt-2">
-              GA4는 페이지 조회·유입 경로·접속 환경을 집계하는 데 쓰이며,
+              GA4는 페이지 조회·유입 경로·접속 환경과 버튼 사용 횟수(쿠폰 복사,
+              공식 쿠폰 입력 페이지 이동, 계산기 사용)를 집계하는 데 쓰이며,
               운영자가 개별 이용자를 식별하는 데 사용하지 않습니다. 수집
               항목·보관 기간 등 자세한 사항은{" "}
               <a
