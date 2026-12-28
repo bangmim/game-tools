@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Disclaimer } from "@/components/Disclaimer";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, CONTACT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "개인정보처리방침",
@@ -136,7 +136,7 @@ export default function PrivacyPage() {
 
           <Section title="6. 개인정보 보호책임자">
             <p>
-              문의: <a href="mailto:akiyun10@gmail.com" className="font-medium text-[var(--color-brand)] underline underline-offset-2">akiyun10@gmail.com</a>
+              문의: <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-[var(--color-brand)] underline underline-offset-2">{CONTACT_EMAIL}</a>
             </p>
           </Section>
 

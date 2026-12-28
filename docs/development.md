@@ -222,7 +222,7 @@ CI는 EAS·OTA·스토어 제출·네이티브 빌드·운영 배포를 실행�
 
 ## 문의
 
-잘못된 쿠폰 정보, 공식 출처 정정, 저작권·상표 관련 삭제 요청은 [akiyun10@gmail.com](mailto:akiyun10@gmail.com)으로 보내주세요.
+잘못된 쿠폰 정보, 공식 출처 정정, 저작권·상표 관련 삭제 요청은 [himini093@gmail.com](mailto:himini093@gmail.com)으로 보내주세요.
 ## 프로젝트 정보
 
 | 항목 | 내용 |
