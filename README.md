@@ -1,13 +1,13 @@
-<img src="./docs/images/icon.png" width="64" alt="게임 도구 아이콘" />
+<img src="./docs/images/icon.png" width="64" alt="게임팅 아이콘" />
 
-# 게임 도구
+# 게임팅
 
 신작 모바일 게임의 뽑기 확률을 계산하고, 공식 쿠폰을 모아 보는 비공식 웹 도구입니다.
 쿠폰은 공식 출처에서 확인한 것만 싣습니다.
 
 [사이트 열기](https://gameting.netlify.app)
 
-<img src="./docs/images/home.png" alt="게임 도구 첫 화면" width="100%" />
+<img src="./docs/images/home.png" alt="게임팅 첫 화면" width="100%" />
 
 | 뽑기 확률·천장 계산기 | 공식 쿠폰 모음 |
 | --- | --- |

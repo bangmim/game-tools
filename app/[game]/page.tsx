@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getGame } from "@/data/games";
 import { hasBeginnerChecklist } from "@/data/games/beginner";
+import { CouponPageLink } from "@/components/CouponPageLink";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -91,7 +92,7 @@ export default async function GameHome({ params }: Props) {
         </p>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
           {g.probabilityUrl && <a href={g.probabilityUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--color-brand)] underline-offset-2 hover:underline">공식 확률 공시 ↗</a>}
-          {g.couponUrl && <a href={g.couponUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--color-brand)] underline-offset-2 hover:underline">공식 쿠폰 입력 페이지 ↗</a>}
+          {g.couponUrl && <CouponPageLink href={g.couponUrl} className="text-[var(--color-brand)] underline-offset-2 hover:underline">공식 쿠폰 입력 페이지 ↗</CouponPageLink>}
         </div>
       </section>
     </div>

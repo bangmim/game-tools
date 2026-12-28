@@ -12,3 +12,12 @@ export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ""
 export function hasAnalytics(): boolean {
   return GA_MEASUREMENT_ID.length > 0;
 }
+
+/** 버튼을 눌렀다는 사실만 보낸다. 쿠폰 코드나 계산기 입력값은 보내지 않는다. */
+export type SiteEvent = "coupon_copy" | "coupon_page_open" | "calculator_use";
+
+export function trackEvent(name: SiteEvent): void {
+  if (typeof window === "undefined") return;
+  // 내부 접속으로 표시한 브라우저에서는 app/layout.tsx 의 ga-disable 설정이 전송을 막는다.
+  (window as Window & { gtag?: (...args: unknown[]) => void }).gtag?.("event", name);
+}

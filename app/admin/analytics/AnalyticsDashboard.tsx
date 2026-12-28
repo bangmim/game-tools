@@ -8,6 +8,8 @@ import type {
   EventMetric,
   NamedMetric,
 } from "@/lib/ga4-dashboard";
+import { GAMES } from "@/data/games";
+import { couponStatus, STALE_AFTER_DAYS } from "@/lib/coupon-status";
 import { TidepickPanel, type TidepickData } from "./TidepickPanel";
 
 const STORAGE_KEY = "gameting:analytics-access-token";
@@ -22,7 +24,7 @@ const ratioPercent = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 }
 type Period = "sevenDays" | "twentyEightDays";
 
 const APPS: Array<{ key: AnalyticsAppKey; label: string; title: string; siteUrl: string }> = [
-  { key: "game-tools", label: "게임툴", title: "gameting 현황", siteUrl: "https://gameting.netlify.app/" },
+  { key: "game-tools", label: "게임팅", title: "게임팅 현황", siteUrl: "https://gameting.netlify.app/" },
   { key: "linkting", label: "링크팅", title: "링크팅 현황", siteUrl: "https://linkting.netlify.app/" },
 ];
 
@@ -32,6 +34,7 @@ const EVENT_LABELS: Record<string, string> = {
   share_start: "공유 시작",
   share_copy: "공유 문구 복사",
   share_referral: "공유 링크 유입",
+  get_app_click: "Play 스토어 이동",
 };
 
 function Change({ value }: { value: number | null }) {
@@ -193,7 +196,7 @@ function EventRanking({ rows }: { rows: EventMetric[] }) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-lg font-black text-slate-950">링크팅 주요 행동</h2>
-          <p className="mt-1 text-xs text-slate-500">최근 28일 · 퍼즐과 공유 이벤트</p>
+          <p className="mt-1 text-xs text-slate-500">최근 28일 · 퍼즐·공유·앱 이동</p>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-center">
@@ -206,9 +209,9 @@ function EventRanking({ rows }: { rows: EventMetric[] }) {
           </div>
         </div>
       </div>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {rows.length === 0 && (
-          <p className="py-8 text-center text-sm font-semibold text-slate-500 sm:col-span-2 xl:col-span-5">
+          <p className="py-8 text-center text-sm font-semibold text-slate-500 sm:col-span-2 xl:col-span-3">
             최근 28일에 수집된 퍼즐·공유 이벤트가 없습니다.
           </p>
         )}
@@ -222,6 +225,57 @@ function EventRanking({ rows }: { rows: EventMetric[] }) {
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+const SITE_ACTIONS = [
+  { name: "coupon_copy", label: "쿠폰 복사" },
+  { name: "coupon_page_open", label: "공식 쿠폰 입력 페이지 이동" },
+  { name: "calculator_use", label: "계산기 사용" },
+];
+
+function SiteActions({ rows }: { rows: EventMetric[] }) {
+  return (
+    <section className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-sm backdrop-blur xl:col-span-2">
+      <h2 className="text-lg font-black text-slate-950">페이지 안 행동</h2>
+      <p className="mt-1 text-xs text-slate-500">최근 28일 · 이 기능을 배포한 날부터 셉니다</p>
+      <div className="mt-5 grid gap-3 sm:grid-cols-3">
+        {SITE_ACTIONS.map(({ name, label }) => (
+          <div key={name} className="rounded-2xl bg-indigo-50 p-4">
+            <p className="text-sm font-bold text-slate-700">{label}</p>
+            <strong className="mt-2 block text-2xl font-black text-slate-950">{number.format(rows.find((row) => row.name === name)?.eventCount ?? 0)}회</strong>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function CouponCheck({ now }: { now: number }) {
+  const rows = couponStatus(GAMES, now);
+  const needed = rows.filter((row) => row.needsCheck).length;
+  return (
+    <section className="rounded-3xl border border-white/70 bg-white/85 p-5 shadow-sm backdrop-blur xl:col-span-2">
+      <h2 className="text-lg font-black text-slate-950">쿠폰 점검 상태</h2>
+      <p className="mt-1 text-xs text-slate-500">
+        {needed > 0 ? `${needed}개 게임을 확인할 때가 됐습니다` : "모두 최근에 확인했습니다"} · {STALE_AFTER_DAYS}일 넘게 확인하지 않으면 표시
+      </p>
+      <ul className="mt-4 divide-y divide-slate-200">
+        {rows.map((row) => (
+          <li key={row.slug} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <span className="font-bold text-slate-900">{row.name}</span>
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
+              <span className={row.active === 0 ? "font-black text-rose-700" : "font-black text-slate-950"}>사용 가능 {row.active}개</span>
+              {row.endingSoon > 0 && <span className="font-bold text-amber-800">3일 안에 끝남 {row.endingSoon}개</span>}
+              <span>만료 {row.expired}개</span>
+              <span className={row.needsCheck ? "font-bold text-rose-700" : ""}>
+                {row.verifiedAt ? `최종 확인 ${row.verifiedAt} (${row.daysSinceCheck === 0 ? "오늘" : `${row.daysSinceCheck}일 전`})` : "확인 기록 없음"}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -479,6 +533,8 @@ export function AnalyticsDashboard() {
 
         <section className="mt-4 grid gap-4 xl:grid-cols-2">
           <SearchAcquisition data={data.organicSearch} />
+          {selectedApp === "game-tools" && <SiteActions rows={data.topEvents} />}
+          {selectedApp === "game-tools" && <CouponCheck now={Date.parse(data.generatedAt)} />}
           <Trend data={data.trend} />
           <Ranking title="인기 페이지" rows={data.topPages} mode="views" />
           <Ranking title="유입 경로" rows={data.sources} mode="sessions" />
