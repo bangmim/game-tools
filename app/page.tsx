@@ -93,7 +93,7 @@ export default function Home() {
             href="/guides/gacha-probability/"
             className="block rounded-xl border border-[var(--color-border)] bg-white p-5 transition hover:border-[var(--color-brand)] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]"
           >
-            <div className="font-semibold">뽑기 확률 계산법</div>
+            <div className="font-semibold">뽑기 확률 공식·계산법</div>
             <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink)]/70">
               1%를 100번 뽑아도 100%가 아닌 이유, 평균 획득 개수와 천장의
               차이, 목표 확률까지 필요한 횟수를 예시로 설명합니다.

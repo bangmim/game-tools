@@ -7,7 +7,7 @@ import { gacha } from "@/lib/gacha";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const PATH = "/guides/gacha-probability/";
-const TITLE = "뽑기 확률 계산법: 1%를 100번 뽑으면 몇 퍼센트일까?";
+const TITLE = "뽑기 확률 공식·계산법: 1%를 100번 뽑으면 몇 퍼센트일까?";
 const DESCRIPTION =
   "뽑기 확률의 누적 계산법과 평균 획득 개수, 50·90·99% 목표 횟수, 천장의 차이를 1% 확률 예시로 설명합니다.";
 
@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   keywords: [
+    "뽑기 확률 공식",
     "뽑기 확률 계산법",
     "1퍼센트 100번 확률",
     "가챠 확률 공식",
