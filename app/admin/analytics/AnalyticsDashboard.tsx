@@ -22,9 +22,16 @@ const ratioPercent = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 }
 
 type Period = "sevenDays" | "twentyEightDays";
 
-const APPS: Array<{ key: AnalyticsAppKey; label: string; title: string; siteUrl: string }> = [
+const APPS: Array<{ key: AnalyticsAppKey; label: string; title: string; siteUrl: string; extraStats?: { label: string; url: string } }> = [
   { key: "game-tools", label: "게임팅", title: "게임팅 현황", siteUrl: "https://gameting.netlify.app/" },
-  { key: "linkting", label: "링크팅", title: "링크팅 현황", siteUrl: "https://linkting.netlify.app/" },
+  {
+    key: "linkting",
+    label: "링크팅",
+    title: "링크팅 현황",
+    siteUrl: "https://linkting.netlify.app/",
+    // itch.io 비밀 키는 계정 전체 권한이라 서버에 두지 않고, 로그인한 본인만 보이는 통계 화면으로 연결한다.
+    extraStats: { label: "itch.io 통계", url: "https://itch.io/game/summary/5800144" },
+  },
 ];
 
 const EVENT_LABELS: Record<string, string> = {
@@ -404,6 +411,17 @@ export function AnalyticsDashboard() {
             >
               사이트 바로가기 <span aria-hidden="true">↗</span>
             </a>
+            {selectedAppInfo.extraStats && (
+              <a
+                href={selectedAppInfo.extraStats.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${selectedAppInfo.extraStats.label} 열기 (새 탭)`}
+                className="rounded-xl border border-indigo-300 px-4 py-2 text-sm font-black text-white hover:bg-slate-800"
+              >
+                {selectedAppInfo.extraStats.label} <span aria-hidden="true">↗</span>
+              </a>
+            )}
             <button onClick={() => void load(accessToken, selectedApp)} disabled={loading} className="rounded-xl bg-white px-4 py-2 text-sm font-black text-slate-950 disabled:opacity-50">{loading ? "갱신 중…" : "새로고침"}</button>
             <button onClick={logout} className="rounded-xl border border-slate-700 px-4 py-2 text-sm font-bold text-slate-300">잠그기</button>
           </div>
